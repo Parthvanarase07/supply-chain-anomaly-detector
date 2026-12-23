@@ -1,81 +1,74 @@
-# Intelligent Supply Chain Anomaly Detector
+# 🚢 Intelligent Supply Chain Anomaly Detector
 
-An end-to-end, AI-powered data engineering and analytics pipeline that transforms unstructured logistics alerts into structured risk records, triggers real-time Discord notifications for High/Critical disruptions, and visualizes operational bottlenecks in Power BI.
+An automated, event-driven data engineering and analytics pipeline that ingests unstructured logistics data, uses LLMs to assess risk, triggers real-time alerts for critical disruptions, and visualizes operational bottlenecks in Power BI.
 
-## Architecture Overview
+## ⚙️ Architecture & Tech Stack
 
-Raw Logistics Text (Webhook)
-│
-▼
-n8n Workflow (Automation & Filtering)
-│
-▼
-FastAPI Backend ──► Google Gemini API (Structured JSON Extraction)
-│
-▼
-PostgreSQL (Relational Storage & SQL Analytics)
-│
-├──► Discord Webhook (Real-Time High/Critical Alerts)
-└──► Power BI Dashboard (KPIs, Delay Causes & Risk Matrix)
+This project is fully containerized using **Docker Compose** and runs locally (with **AWS EC2** cloud deployment planned next):
 
-
-## Tech Stack
-* **Containerization:** Docker & Docker Compose
-* **Backend API:** Python, FastAPI
-* **AI Processing:** Google Gemini API (`gemini-3.5-flash-lite`)
-* **Workflow Automation:** n8n
-* **Database & Analytics:** PostgreSQL, SQL
+* **Ingestion & Orchestration:** n8n (Dockerized)
+* **AI Backend:** Python / FastAPI
+* **LLM Engine:** Google Gemini API (`gemini-3.5-flash-lite`)
+* **Database & Analytics:** PostgreSQL & SQL
 * **Alerting:** Discord Webhooks
-* **Visualization:** Power BI Desktop, Power Query
+* **Visualization:** Power BI Desktop & Power Query
 
-## Key Features
-* **Unstructured-to-Structured ETL:** Uses Gemini AI via FastAPI to extract `tracking_id`, `location`, `issue_type`, `risk_level`, `estimated_delay_days`, and a concise `summary` from raw logistics messages.
-* **Automated Risk Routing:** An n8n workflow routes incoming alerts, handles retries on transient API errors, logs every event in PostgreSQL, and fires instant Discord alerts only when `risk_level` is `High` or `Critical`.
-* **Data Quality & Cleaning:** Power Query transformations filter out malformed test payloads, standardize tracking IDs (stripping inconsistent `#` prefixes), and deduplicate records.
-* **Executive Dashboard:** 1-page Power BI report featuring KPI cards, delay breakdown by issue type, stacked risk distribution by port/location, and a conditionally formatted disruption log.
+## 🔄 Data Flow
 
-## Screenshots
+1. External systems send unstructured text (e.g., weather delays, port strikes) via HTTP POST to the n8n webhook.
+2. n8n routes the payload to the internal FastAPI network bridge.
+3. FastAPI queries Gemini to parse the unstructured text, extract tracking IDs, and assign a categorical **Risk Level** (`Low`, `Medium`, `High`, `Critical`).
+4. FastAPI persists the structured JSON to PostgreSQL.
+5. n8n evaluates the AI's response. If `Risk` is `High` or `Critical`, an automated alert is fired to the logistics team via Discord.
+6. Cleaned disruption data is exported and visualized in an interactive **Power BI** executive dashboard.
+
+## 📊 Screenshots
 
 | Power BI Dashboard | n8n Automation Workflow | Discord Real-Time Alert |
 | :---: | :---: | :---: |
 | ![Power BI Dashboard](screenshots/powerbi_dashboard.png) | ![n8n Workflow](screenshots/n8n_workflow.png) | ![Discord Alert](screenshots/discord_alert.png) |
 
-## Quick Start (Local Setup)
+## 🚀 Quick Start (Local Testing)
 
-1. **Clone the repository**
+### 1. Clone the repository
+```bash
+git clone [https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git](https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git)
+cd supply-chain-anomaly-detector
+2. Configure environment variables
+Create a .env file in the root directory (never commit this file):
 
-    git clone https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git
-    cd supply-chain-anomaly-detector
+Code snippet
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+POSTGRES_PASSWORD=your_postgres_password
+3. Start services with Docker Compose
 
-2. **Configure environment variables**
-   Create a `.env` file in the root directory (never commit this file):
+docker compose up -d --build
+4. Test the Webhook (Windows PowerShell)
+Send a mock logistics update to trigger the AI extraction and Discord alert:
 
-    GEMINI_API_KEY=your_gemini_api_key
-    GEMINI_MODEL=gemini-3.5-flash-lite
-    POSTGRES_PASSWORD=your_postgres_password
 
-3. **Start services with Docker Compose**
+$body = @{
+    text = "CRITICAL: Vessel carrying #DEL-9081 stuck outside Chennai port due to customs hold, est 6 days delay."
+} | ConvertTo-Json
 
-    docker compose up -d --build
+Invoke-RestMethod -Uri "http://localhost:5678/webhook/logistics-alert" -Method Post -ContentType "application/json" -Body $body
+5. Export Data for Power BI
 
-4. **Test the webhook (PowerShell)**
+docker compose exec -T db psql -U postgres -d supply -c "COPY risk_events TO STDOUT WITH CSV HEADER" > supply_chain_data.csv
+🗄️ SQL Analytics Queries
+Check out queries.sql for the full set of PostgreSQL queries used to analyze:
 
-    $body = @{
-        text = "CRITICAL: Vessel carrying #DEL-9081 stuck outside Chennai port due to customs hold, est 6 days delay."
-    } | ConvertTo-Json
+KPI summary (Total Shipments, Avg Delay Days, High/Critical Alerts, Active Ports)
 
-    Invoke-RestMethod -Uri "http://localhost:5678/webhook/logistics-alert" -Method Post -ContentType "application/json" -Body $body
+Event counts and average delay grouped by risk_level
 
-5. **Run SQL analytics & export for Power BI**
+Top disruption causes (issue_type) ranked by total delay days
 
-    docker compose exec -T db psql -U postgres -d supply -c "COPY risk_events TO STDOUT WITH CSV HEADER" > supply_chain_data.csv
+Highest-risk ports/locations filtered by High and Critical incidents
 
-## Sample SQL Analytics Queries
-See `queries.sql` for the full set of queries used to analyze:
-* Average delay days and event counts grouped by `risk_level`
-* Top disruption causes (`issue_type`) ranked by total delay days
-* Highest-risk ports/locations filtered by `High` and `Critical` incidents
+🔮 Future Enhancements
+☁️ Deploy containerized stack to AWS EC2 for 24/7 cloud webhook ingestion
 
-## Future Enhancements
-* Deploy containerized stack to **AWS EC2** for 24/7 cloud webhook ingestion
-* Add automated scheduled refreshes and SSL reverse proxy for n8n
+🔒 Add SSL reverse proxy for production n8n webhooks
+
