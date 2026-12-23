@@ -44,7 +44,7 @@ PostgreSQL (Relational Storage & SQL Analytics)
 
 1. **Clone the repository**
    ```bash
-   git clone [https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git](https://github.com/YOUR_USERNAME/supply-chain-anomaly-detector.git)
+   git clone [https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git](https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git)
    cd supply-chain-anomaly-detector
 Configure environment variables
 Create a .env file in the root directory (never commit this file):
@@ -82,3 +82,8 @@ Future Enhancements
 Deploy containerized stack to AWS EC2 for 24/7 cloud webhook ingestion
 
 Add automated scheduled refreshes and SSL reverse proxy for n8n
+
+
+4. Click **Commit changes...** (top-right green button) → **Commit changes**.
+
+*Verification:* Your GitHub README will immediately render numbered steps, separate copyable code blocks, and clean headings (`Sample SQL Analytics Queries` and `Future Enhancements`) instead of one giant gray box.
