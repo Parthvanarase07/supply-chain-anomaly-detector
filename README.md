@@ -34,7 +34,8 @@ This project is fully containerized using **Docker Compose** and runs locally (w
 ```bash
 git clone [https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git](https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git)
 cd supply-chain-anomaly-detector
-2. Configure environment variables
+
+##2. Configure environment variables
 Create a .env file in the root directory (never commit this file):
 
 Code snippet
