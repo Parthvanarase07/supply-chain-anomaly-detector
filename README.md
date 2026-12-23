@@ -4,8 +4,9 @@ An automated, event-driven data engineering and analytics pipeline that ingests 
 
 ## ⚙️ Architecture & Tech Stack
 
-This project is fully containerized using **Docker Compose** and runs locally (with **AWS EC2** cloud deployment planned next):
+This project is fully containerized using **Docker Compose** and designed for deployment on an **AWS EC2** instance:
 
+* **Cloud & Containerization:** AWS EC2 (Ubuntu), Docker & Docker Compose
 * **Ingestion & Orchestration:** n8n (Dockerized)
 * **AI Backend:** Python / FastAPI
 * **LLM Engine:** Google Gemini API (`gemini-3.5-flash-lite`)
@@ -28,7 +29,7 @@ This project is fully containerized using **Docker Compose** and runs locally (w
 | :---: | :---: | :---: |
 | ![Power BI Dashboard](screenshots/powerbi_dashboard.png) | ![n8n Workflow](screenshots/n8n_workflow.png) | ![Discord Alert](screenshots/discord_alert.png) |
 
-## 🚀 Quick Start (Local Testing)
+## 🚀 Deployment (AWS EC2 / Local)
 
 ### 1. Clone the repository
 
@@ -47,7 +48,7 @@ Create a `.env` file in the root directory (never commit this file):
     docker compose up -d --build
 
 ### 4. Test the Webhook (Windows PowerShell)
-Send a mock logistics update to trigger the AI extraction and Discord alert:
+Send a mock logistics update to trigger the AI extraction and Discord alert (replace `localhost` with your `<EC2_PUBLIC_IP>` when testing on AWS):
 
     $body = @{
         text = "CRITICAL: Vessel carrying #DEL-9081 stuck outside Chennai port due to customs hold, est 6 days delay."
@@ -66,14 +67,3 @@ Check out [`queries.sql`](queries.sql) for the full set of PostgreSQL queries us
 * Event counts and average delay grouped by `risk_level`
 * Top disruption causes (`issue_type`) ranked by total delay days
 * Highest-risk ports/locations filtered by `High` and `Critical` incidents
-
-## 🔮 Future Enhancements
-
-* ☁️ Deploy containerized stack to **AWS EC2** for 24/7 cloud webhook ingestion
-* 🔒 Add SSL reverse proxy for production n8n webhooks
-
-🔮 Future Enhancements
-☁️ Deploy containerized stack to AWS EC2 for 24/7 cloud webhook ingestion
-
-🔒 Add SSL reverse proxy for production n8n webhooks
-
