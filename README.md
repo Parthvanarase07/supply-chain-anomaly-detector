@@ -31,42 +31,46 @@ This project is fully containerized using **Docker Compose** and runs locally (w
 ## 🚀 Quick Start (Local Testing)
 
 ### 1. Clone the repository
-```bash
-git clone [https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git](https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git)
-cd supply-chain-anomaly-detector
 
-##2. Configure environment variables
-Create a .env file in the root directory (never commit this file):
+    git clone https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git
+    cd supply-chain-anomaly-detector
 
-Code snippet
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.5-flash-lite
-POSTGRES_PASSWORD=your_postgres_password
-3. Start services with Docker Compose
+### 2. Configure environment variables
+Create a `.env` file in the root directory (never commit this file):
 
-docker compose up -d --build
-4. Test the Webhook (Windows PowerShell)
+    GEMINI_API_KEY=your_gemini_api_key
+    GEMINI_MODEL=gemini-3.5-flash-lite
+    POSTGRES_PASSWORD=your_postgres_password
+
+### 3. Start services with Docker Compose
+
+    docker compose up -d --build
+
+### 4. Test the Webhook (Windows PowerShell)
 Send a mock logistics update to trigger the AI extraction and Discord alert:
 
+    $body = @{
+        text = "CRITICAL: Vessel carrying #DEL-9081 stuck outside Chennai port due to customs hold, est 6 days delay."
+    } | ConvertTo-Json
 
-$body = @{
-    text = "CRITICAL: Vessel carrying #DEL-9081 stuck outside Chennai port due to customs hold, est 6 days delay."
-} | ConvertTo-Json
+    Invoke-RestMethod -Uri "http://localhost:5678/webhook/logistics-alert" -Method Post -ContentType "application/json" -Body $body
 
-Invoke-RestMethod -Uri "http://localhost:5678/webhook/logistics-alert" -Method Post -ContentType "application/json" -Body $body
-5. Export Data for Power BI
+### 5. Export Data for Power BI
 
-docker compose exec -T db psql -U postgres -d supply -c "COPY risk_events TO STDOUT WITH CSV HEADER" > supply_chain_data.csv
-🗄️ SQL Analytics Queries
-Check out queries.sql for the full set of PostgreSQL queries used to analyze:
+    docker compose exec -T db psql -U postgres -d supply -c "COPY risk_events TO STDOUT WITH CSV HEADER" > supply_chain_data.csv
 
-KPI summary (Total Shipments, Avg Delay Days, High/Critical Alerts, Active Ports)
+## 🗄️ SQL Analytics Queries
 
-Event counts and average delay grouped by risk_level
+Check out [`queries.sql`](queries.sql) for the full set of PostgreSQL queries used to analyze:
+* KPI summary (Total Shipments, Avg Delay Days, High/Critical Alerts, Active Ports)
+* Event counts and average delay grouped by `risk_level`
+* Top disruption causes (`issue_type`) ranked by total delay days
+* Highest-risk ports/locations filtered by `High` and `Critical` incidents
 
-Top disruption causes (issue_type) ranked by total delay days
+## 🔮 Future Enhancements
 
-Highest-risk ports/locations filtered by High and Critical incidents
+* ☁️ Deploy containerized stack to **AWS EC2** for 24/7 cloud webhook ingestion
+* 🔒 Add SSL reverse proxy for production n8n webhooks
 
 🔮 Future Enhancements
 ☁️ Deploy containerized stack to AWS EC2 for 24/7 cloud webhook ingestion
