@@ -43,47 +43,39 @@ PostgreSQL (Relational Storage & SQL Analytics)
 ## Quick Start (Local Setup)
 
 1. **Clone the repository**
-   ```bash
-   git clone [https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git](https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git)
-   cd supply-chain-anomaly-detector
-Configure environment variables
-Create a .env file in the root directory (never commit this file):
 
-Code snippet
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.5-flash-lite
-POSTGRES_PASSWORD=your_postgres_password
-Start services with Docker Compose
+    git clone https://github.com/Parthvanarase07/supply-chain-anomaly-detector.git
+    cd supply-chain-anomaly-detector
 
-Bash
-docker compose up -d --build
-Test the webhook (PowerShell)
+2. **Configure environment variables**
+   Create a `.env` file in the root directory (never commit this file):
 
-PowerShell
-$body = @{
-    text = "CRITICAL: Vessel carrying #DEL-9081 stuck outside Chennai port due to customs hold, est 6 days delay."
-} | ConvertTo-Json
+    GEMINI_API_KEY=your_gemini_api_key
+    GEMINI_MODEL=gemini-3.5-flash-lite
+    POSTGRES_PASSWORD=your_postgres_password
 
-Invoke-RestMethod -Uri "http://localhost:5678/webhook/logistics-alert" -Method Post -ContentType "application/json" -Body $body
-Run SQL analytics & export for Power BI
+3. **Start services with Docker Compose**
 
-PowerShell
-docker compose exec -T db psql -U postgres -d supply -c "COPY risk_events TO STDOUT WITH CSV HEADER" > supply_chain_data.csv
-Sample SQL Analytics Queries
-See queries.sql for the full set of queries used to analyze:
+    docker compose up -d --build
 
-Average delay days and event counts grouped by risk_level
+4. **Test the webhook (PowerShell)**
 
-Top disruption causes (issue_type) ranked by total delay days
+    $body = @{
+        text = "CRITICAL: Vessel carrying #DEL-9081 stuck outside Chennai port due to customs hold, est 6 days delay."
+    } | ConvertTo-Json
 
-Highest-risk ports/locations filtered by High and Critical incidents
+    Invoke-RestMethod -Uri "http://localhost:5678/webhook/logistics-alert" -Method Post -ContentType "application/json" -Body $body
 
-Future Enhancements
-Deploy containerized stack to AWS EC2 for 24/7 cloud webhook ingestion
+5. **Run SQL analytics & export for Power BI**
 
-Add automated scheduled refreshes and SSL reverse proxy for n8n
+    docker compose exec -T db psql -U postgres -d supply -c "COPY risk_events TO STDOUT WITH CSV HEADER" > supply_chain_data.csv
 
+## Sample SQL Analytics Queries
+See `queries.sql` for the full set of queries used to analyze:
+* Average delay days and event counts grouped by `risk_level`
+* Top disruption causes (`issue_type`) ranked by total delay days
+* Highest-risk ports/locations filtered by `High` and `Critical` incidents
 
-4. Click **Commit changes...** (top-right green button) → **Commit changes**.
-
-*Verification:* Your GitHub README will immediately render numbered steps, separate copyable code blocks, and clean headings (`Sample SQL Analytics Queries` and `Future Enhancements`) instead of one giant gray box.
+## Future Enhancements
+* Deploy containerized stack to **AWS EC2** for 24/7 cloud webhook ingestion
+* Add automated scheduled refreshes and SSL reverse proxy for n8n
